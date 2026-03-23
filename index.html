@@ -181,7 +181,7 @@
     <div class="controls">
         <p>电脑: 使用 ↑ ↓ ← → 方向键 或 WASD 控制</p>
         <p>手机: 使用屏幕下方的方向键控制</p>
-        <p class="speed-indicator">每吃5个食物，速度+1</p>
+        <p class="speed-indicator">每吃3个食物，速度+1</p>
     </div>
     
     <!-- 游戏结束弹窗 -->
@@ -204,9 +204,9 @@
         const tileCount = canvas.width / gridSize;
         
         // 初始速度（毫秒，值越大越慢）
-        const baseSpeed = 150;
-        const minSpeed = 40;  // 最快速度
-        const speedIncrement = 5;  // 每吃多少个加速一次
+        const baseSpeed = 300;  // 初始速度更慢
+        const minSpeed = 100;   // 最快速度
+        const speedIncrement = 3;  // 每吃3个加速一次
         
         // 蛇和食物
         let snake = [];
@@ -260,8 +260,8 @@
             const speedLevel = Math.floor(foodsEaten / speedIncrement) + 1;
             speedEl.textContent = speedLevel;
             
-            // 速度 = 基础速度 - (等级 * 10)，但不低于最快速度
-            currentSpeed = Math.max(minSpeed, baseSpeed - (speedLevel - 1) * 15);
+            // 速度 = 基础速度 - (等级 * 15)，但不低于最快速度
+            currentSpeed = Math.max(minSpeed, baseSpeed - (speedLevel - 1) * 20);
             
             // 重新设置定时器
             if (gameLoop) clearInterval(gameLoop);
