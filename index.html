@@ -34,6 +34,13 @@
             color: #fff;
             font-size: 1.2rem;
             margin-bottom: 15px;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .score-board span {
+            color: #00ff88;
+            font-weight: bold;
         }
         
         #gameCanvas {
@@ -142,29 +149,39 @@
         .restart-btn:hover {
             transform: scale(1.05);
         }
+        
+        .speed-indicator {
+            color: #ffaa00;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
     </style>
 </head>
 <body>
     <h1>🐍 贪吃蛇</h1>
-    <div class="score-board">得分: <span id="score">0</span></div>
+    <div class="score-board">
+        <div>得分: <span id="score">0</span></div>
+        <div>速度: <span id="speed">1</span>x</div>
+    </div>
     <canvas id="gameCanvas" width="400" height="400"></canvas>
     
     <!-- 触摸方向键 -->
     <div class="d-pad">
-        <div class="d-btn" data-dir="up">↑</div>
-        <div class="d-btn" data-dir="up">↑</div>
-        <div class="d-btn" data-dir="up">↑</div>
-        <div class="d-btn" data-dir="left">←</div>
+        <div class="d-btn" data-dir="up"></div>
+        <div class="d-btn" data-dir="up"></div>
+        <div class="d-btn" data-dir="up"></div>
+        <div class="d-btn" data-dir="left"></div>
         <div class="d-btn"></div>
-        <div class="d-btn" data-dir="right">→</div>
-        <div class="d-btn" data-dir="down">↓</div>
-        <div class="d-btn" data-dir="down">↓</div>
-        <div class="d-btn" data-dir="down">↓</div>
+        <div class="d-btn" data-dir="right"></div>
+        <div class="d-btn" data-dir="down"></div>
+        <div class="d-btn" data-dir="down"></div>
+        <div class="d-btn" data-dir="down"></div>
     </div>
     
     <div class="controls">
         <p>电脑: 使用 ↑ ↓ ← → 方向键 或 WASD 控制</p>
         <p>手机: 使用屏幕下方的方向键控制</p>
+        <p class="speed-indicator">每吃5个食物，速度+1</p>
     </div>
     
     <!-- 游戏结束弹窗 -->
@@ -178,6 +195,7 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const scoreEl = document.getElementById('score');
+        const speedEl = document.getElementById('speed');
         const finalScoreEl = document.getElementById('finalScore');
         const gameOverEl = document.getElementById('gameOver');
         
@@ -185,14 +203,20 @@
         const gridSize = 20;
         const tileCount = canvas.width / gridSize;
         
+        // 初始速度（毫秒，值越大越慢）
+        const baseSpeed = 150;
+        const minSpeed = 40;  // 最快速度
+        const speedIncrement = 5;  // 每吃多少个加速一次
+        
         // 蛇和食物
         let snake = [];
         let food = { x: 10, y: 10 };
         let dx = 0;
         let dy = 0;
         let score = 0;
+        let foodsEaten = 0;
+        let currentSpeed = baseSpeed;
         let gameLoop = null;
-        let isPaused = false;
         
         // 初始化游戏
         function initGame() {
@@ -204,12 +228,15 @@
             dx = 1;
             dy = 0;
             score = 0;
+            foodsEaten = 0;
+            currentSpeed = baseSpeed;
             scoreEl.textContent = score;
+            speedEl.textContent = 1;
             placeFood();
             gameOverEl.classList.remove('show');
             
             if (gameLoop) clearInterval(gameLoop);
-            gameLoop = setInterval(update, 100);
+            gameLoop = setInterval(update, currentSpeed);
         }
         
         // 放置食物
@@ -225,6 +252,20 @@
                     break;
                 }
             }
+        }
+        
+        // 更新速度
+        function updateSpeed() {
+            // 每吃5个食物，速度增加
+            const speedLevel = Math.floor(foodsEaten / speedIncrement) + 1;
+            speedEl.textContent = speedLevel;
+            
+            // 速度 = 基础速度 - (等级 * 10)，但不低于最快速度
+            currentSpeed = Math.max(minSpeed, baseSpeed - (speedLevel - 1) * 15);
+            
+            // 重新设置定时器
+            if (gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(update, currentSpeed);
         }
         
         // 游戏更新
@@ -251,8 +292,10 @@
             // 吃食物
             if (head.x === food.x && head.y === food.y) {
                 score += 10;
+                foodsEaten++;
                 scoreEl.textContent = score;
                 placeFood();
+                updateSpeed();
             } else {
                 snake.pop();
             }
@@ -381,7 +424,7 @@
             }
         });
         
-        // 鼠标点击控制（支持桌面点击方向键）
+        // 鼠标点击控制
         dPad.addEventListener('mousedown', (e) => {
             const btn = e.target.closest('.d-btn');
             if (!btn) return;
